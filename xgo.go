@@ -248,7 +248,7 @@ func main() {
 // Checks whether a docker installation can be found and is functional.
 func checkDocker() error {
 	fmt.Println("Checking docker installation...")
-	if err := run(exec.Command("docker", "version")); err != nil {
+	if err := run(exec.Command("container", "--version")); err != nil {
 		return err
 	}
 	fmt.Println()
@@ -258,7 +258,7 @@ func checkDocker() error {
 // Checks whether a required docker image is available locally.
 func checkDockerImage(image string) (bool, error) {
 	fmt.Printf("Checking for required docker image %s... ", image)
-	out, err := exec.Command("docker", "images", "--no-trunc").Output()
+	out, err := exec.Command("container", "image", "list", "--quiet").Output()
 	if err != nil {
 		return false, err
 	}
@@ -267,7 +267,7 @@ func checkDockerImage(image string) (bool, error) {
 
 // compare output of docker images and image name
 func compareOutAndImage(out []byte, image string) (bool, error) {
-	if strings.Contains(image, ":") {
+	if false && strings.Contains(image, ":") {
 		// get repository and tag
 		res := strings.SplitN(image, ":", 2)
 		r, t := res[0], res[1]
@@ -282,7 +282,7 @@ func compareOutAndImage(out []byte, image string) (bool, error) {
 // Pulls an image from the docker registry.
 func pullDockerImage(image string) error {
 	fmt.Printf("Pulling %s from docker registry...\n", image)
-	return run(exec.Command("docker", "pull", image))
+	return run(exec.Command("container", "image", "pull", image))
 }
 
 // compile cross builds a requested package according to the given build specs
@@ -303,7 +303,7 @@ func compile(image string, config *ConfigFlags, flags *BuildFlags, folder string
 		}...)
 		args = append(args, []string{image, config.Repository}...)
 
-		cmd := exec.Command("docker", args...)
+		cmd := exec.Command("container", args...)
 		if config.ForwardSsh {
 			cmd.Stdin = os.Stdin
 		}
@@ -397,7 +397,7 @@ func compile(image string, config *ConfigFlags, flags *BuildFlags, folder string
 
 	args = append(args, []string{image, config.Repository}...)
 
-	cmd := exec.Command("docker", args...)
+	cmd := exec.Command("container", args...)
 	if config.ForwardSsh {
 		cmd.Stdin = os.Stdin
 	}
